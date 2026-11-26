@@ -355,6 +355,45 @@ export async function getSubscribedApps(
   return data.data ?? []
 }
 
+export interface ExchangeEmbeddedSignupCodeArgs {
+  code: string
+  appId: string
+  appSecret: string
+}
+
+/**
+ * Exchange the short-lived `code` returned by Embedded Signup's
+ * FB.login callback for the business integration system-user token.
+ * Meta expires the code ~30 seconds after issuing it, so call this
+ * immediately when the code arrives.
+ */
+export async function exchangeEmbeddedSignupCode(
+  args: ExchangeEmbeddedSignupCodeArgs
+): Promise<string> {
+  const { code, appId, appSecret } = args
+  const params = new URLSearchParams({
+    client_id: appId,
+    client_secret: appSecret,
+    code,
+  })
+  const response = await fetch(`${META_API_BASE}/oauth/access_token?${params.toString()}`)
+  if (!response.ok) {
+    await throwMetaError(response, `Meta API error: ${response.status}`)
+  }
+  const data = (await response.json()) as { access_token?: string }
+  if (!data.access_token) {
+    throw new MetaApiError('Meta did not return an access token for the Embedded Signup code', {
+      code: null,
+      subcode: null,
+      type: null,
+      fbtraceId: null,
+      httpStatus: response.status,
+      details: null,
+    })
+  }
+  return data.access_token
+}
+
 // ============================================================
 // Sending
 // ============================================================

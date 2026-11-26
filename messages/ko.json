@@ -1960,7 +1960,23 @@
       "phoneNumberIdNotNumeric": "전화번호 ID는 숫자만 포함해야 합니다. 전화번호가 아닌, Meta → WhatsApp → API 설정에 표시된 숫자 ID를 복사하세요.",
       "wabaIdNotNumeric": "WhatsApp 비즈니스 계정 ID는 숫자만 포함해야 합니다. Meta → WhatsApp → API 설정에서 복사하세요.",
       "wabaSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있어 수신 웹훅을 받을 수 있습니다.",
-      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요."
+      "wabaNotSubscribed": "WhatsApp 비즈니스 계정이 이 앱에 구독되어 있지 않아 Meta가 수신 웹훅을 전달하지 않습니다. 액세스 토큰을 다시 입력하고 저장해 구독하세요.",
+      "embeddedSignup": {
+        "title": "Connect with Meta (keep using the WhatsApp Business app)",
+        "description": "Connect your number through Meta's official window. If the number is already in use in the WhatsApp Business app, you can keep using the app on your phone and the CRM at the same time.",
+        "requirementApp": "WhatsApp Business app version 2.24.17 or newer, on a phone with a camera to scan the QR code.",
+        "requirementPhone": "Keep opening the app on the phone at least once every 13 days, or Meta disconnects it.",
+        "requirementSync": "Messages you send from the phone also show up in the CRM inbox.",
+        "button": "Connect WhatsApp with Meta",
+        "connecting": "Connecting…",
+        "adminOnly": "Only admins can connect WhatsApp.",
+        "sdkFailed": "Could not load Meta's login window. Disable ad blockers for this site and try again.",
+        "cancelled": "Connection cancelled.",
+        "missingSession": "Meta did not report which WhatsApp account was connected. Finish every step of the Meta window and try again.",
+        "failed": "Could not finish connecting WhatsApp.",
+        "connectedCoexistence": "Connected {name}. The number keeps working in the WhatsApp Business app.",
+        "connectedCloudOnly": "Connected {name}. Register the number with its PIN below to start receiving messages."
+      }
     },
     "sections": {
       "overview": "개요",

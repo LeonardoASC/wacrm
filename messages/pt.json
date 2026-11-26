@@ -1960,7 +1960,23 @@
       "phoneNumberIdNotNumeric": "O Phone Number ID deve conter apenas dígitos. Copie o id numérico em Meta → WhatsApp → Configuração da API, não o número de telefone em si.",
       "wabaIdNotNumeric": "O ID da conta do WhatsApp Business deve conter apenas dígitos. Copie-o em Meta → WhatsApp → Configuração da API.",
       "wabaSubscribed": "A conta do WhatsApp Business está inscrita neste app — os webhooks de entrada podem ser entregues.",
-      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la."
+      "wabaNotSubscribed": "A conta do WhatsApp Business não está inscrita neste app, então a Meta não entregará webhooks de entrada. Informe novamente o token de acesso e salve de novo para inscrevê-la.",
+      "embeddedSignup": {
+        "title": "Conectar com a Meta (continuar usando o app WhatsApp Business)",
+        "description": "Conecte seu número pela janela oficial da Meta. Se o número já está em uso no app WhatsApp Business, você continua usando o app no celular e o CRM ao mesmo tempo.",
+        "requirementApp": "App WhatsApp Business na versão 2.24.17 ou mais recente, num celular com câmera para ler o QR code.",
+        "requirementPhone": "Abra o app no celular pelo menos uma vez a cada 13 dias, senão a Meta desconecta.",
+        "requirementSync": "As mensagens que você envia pelo celular também aparecem na caixa de entrada do CRM.",
+        "button": "Conectar WhatsApp com a Meta",
+        "connecting": "Conectando…",
+        "adminOnly": "Só administradores podem conectar o WhatsApp.",
+        "sdkFailed": "Não foi possível carregar a janela de login da Meta. Desative bloqueadores de anúncio para este site e tente de novo.",
+        "cancelled": "Conexão cancelada.",
+        "missingSession": "A Meta não informou qual conta do WhatsApp foi conectada. Conclua todas as etapas da janela da Meta e tente de novo.",
+        "failed": "Não foi possível concluir a conexão do WhatsApp.",
+        "connectedCoexistence": "{name} conectado. O número continua funcionando no app WhatsApp Business.",
+        "connectedCloudOnly": "{name} conectado. Registre o número com o PIN abaixo para começar a receber mensagens."
+      }
     },
     "sections": {
       "overview": "Visão geral",

@@ -139,6 +139,13 @@ interface WhatsAppWebhookEntry {
         parent_user_id?: string
       }>
       messages?: WhatsAppMessage[]
+      /**
+       * `smb_message_echoes` (WhatsApp Business app coexistence): messages
+       * the business sent from the WhatsApp Business app on the phone.
+       * Same shape as an inbound message, but `from` is the business
+       * number and `to` is the customer.
+       */
+      message_echoes?: Array<WhatsAppMessage & { to?: string; to_user_id?: string }>
       statuses?: Array<{
         id: string
         status: string
@@ -354,6 +361,16 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
         }
       }
 
+      // Messages the business sent from the WhatsApp Business app on the
+      // phone (coexistence). Shown in the thread as agent messages; no
+      // unread bump, no automations.
+      if (change.field === 'smb_message_echoes' || value.message_echoes) {
+        if (value.message_echoes?.length) {
+          await processMessageEchoes(value.metadata?.phone_number_id, value.message_echoes)
+        }
+        continue
+      }
+
       // Handle incoming messages
       if (!value.messages || !value.contacts) continue
 
@@ -420,6 +437,130 @@ async function processWebhook(body: { entry?: WhatsAppWebhookEntry[] }) {
         )
       }
     }
+  }
+}
+
+async function processMessageEchoes(
+  phoneNumberId: string | undefined,
+  echoes: Array<WhatsAppMessage & { to?: string; to_user_id?: string }>
+) {
+  if (!phoneNumberId) return
+  const { data: configRows, error: configError } = await supabaseAdmin()
+    .from('whatsapp_config')
+    .select('*')
+    .eq('phone_number_id', phoneNumberId)
+  if (configError || !configRows || configRows.length !== 1) {
+    console.error(
+      '[webhook] message echo skipped: phone_number_id matched',
+      configRows?.length ?? 0,
+      'configs',
+      configError ?? ''
+    )
+    return
+  }
+  const config = configRows[0]
+  let accessToken: string
+  try {
+    accessToken = decrypt(config.access_token)
+  } catch (err) {
+    console.error('[webhook] message echo skipped: token decrypt failed', err)
+    return
+  }
+
+  for (const echo of echoes) {
+    try {
+      await processMessageEcho(
+        echo,
+        config.account_id,
+        config.user_id,
+        accessToken,
+        config.mirror_inbound_media !== false
+      )
+    } catch (err) {
+      console.error('[webhook] message echo failed:', echo.id, err)
+    }
+  }
+}
+
+async function processMessageEcho(
+  echo: WhatsAppMessage & { to?: string; to_user_id?: string },
+  accountId: string,
+  configOwnerUserId: string,
+  accessToken: string,
+  mirrorMedia: boolean
+) {
+  // Reactions and anything without a recipient aren't thread messages.
+  if (echo.type === 'reaction') return
+  const identity: WaIdentity = resolveInboundIdentity(
+    { from: echo.to, from_user_id: echo.to_user_id },
+    undefined
+  )
+  if (!hasUsableIdentity(identity)) {
+    console.warn('[webhook] message echo without a recipient; skipping:', echo.id)
+    return
+  }
+
+  const contactOutcome = await findOrCreateContact(accountId, configOwnerUserId, identity)
+  if (!contactOutcome) return
+  const convResult = await findOrCreateConversation(
+    accountId,
+    configOwnerUserId,
+    contactOutcome.contact.id
+  )
+  if (!convResult) return
+  const conversation = convResult.conversation
+
+  const { contentText, mediaUrl, mediaType } = await parseMessageContent(
+    echo,
+    accessToken,
+    mirrorMedia ? { accountId } : null
+  )
+
+  const ALLOWED_CONTENT_TYPES = new Set([
+    'text', 'image', 'document', 'audio', 'video', 'location', 'template', 'interactive',
+  ])
+  const contentType = ALLOWED_CONTENT_TYPES.has(echo.type)
+    ? echo.type
+    : echo.type === 'sticker'
+      ? 'image'
+      : 'text'
+  const sentAt =
+    metaTimestampToIso(echo.timestamp) ?? new Date().toISOString()
+
+  const { data: insertedRows, error: msgError } = await supabaseAdmin()
+    .from('messages')
+    .upsert(
+      {
+        conversation_id: conversation.id,
+        sender_type: 'agent',
+        content_type: contentType,
+        content_text: contentText,
+        media_url: mediaUrl,
+        media_type: mediaType,
+        message_id: echo.id,
+        status: 'sent',
+        created_at: sentAt,
+      },
+      { onConflict: 'conversation_id,message_id', ignoreDuplicates: true }
+    )
+    .select('id')
+
+  if (msgError) {
+    console.error('[webhook] error inserting message echo:', msgError)
+    return
+  }
+  if (!insertedRows || insertedRows.length === 0) return // replayed delivery
+
+  const { error: convError } = await supabaseAdmin()
+    .from('conversations')
+    .update({
+      last_message_text: contentText || `[${echo.type}]`,
+      last_message_at: sentAt,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('id', conversation.id)
+  if (convError) {
+    console.error('[webhook] error updating conversation for echo:', convError)
   }
 }
 

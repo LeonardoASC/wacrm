@@ -1960,7 +1960,23 @@
       "phoneNumberIdNotNumeric": "El Phone Number ID debe contener solo dígitos. Copia el id numérico desde Meta → WhatsApp → Configuración de la API, no el número de teléfono en sí.",
       "wabaIdNotNumeric": "El ID de la cuenta de WhatsApp Business debe contener solo dígitos. Cópialo desde Meta → WhatsApp → Configuración de la API.",
       "wabaSubscribed": "La cuenta de WhatsApp Business está suscrita a esta app: los webhooks entrantes pueden entregarse.",
-      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla."
+      "wabaNotSubscribed": "La cuenta de WhatsApp Business no está suscrita a esta app, así que Meta no entregará webhooks entrantes. Vuelve a ingresar el token de acceso y guarda de nuevo para suscribirla.",
+      "embeddedSignup": {
+        "title": "Connect with Meta (keep using the WhatsApp Business app)",
+        "description": "Connect your number through Meta's official window. If the number is already in use in the WhatsApp Business app, you can keep using the app on your phone and the CRM at the same time.",
+        "requirementApp": "WhatsApp Business app version 2.24.17 or newer, on a phone with a camera to scan the QR code.",
+        "requirementPhone": "Keep opening the app on the phone at least once every 13 days, or Meta disconnects it.",
+        "requirementSync": "Messages you send from the phone also show up in the CRM inbox.",
+        "button": "Connect WhatsApp with Meta",
+        "connecting": "Connecting…",
+        "adminOnly": "Only admins can connect WhatsApp.",
+        "sdkFailed": "Could not load Meta's login window. Disable ad blockers for this site and try again.",
+        "cancelled": "Connection cancelled.",
+        "missingSession": "Meta did not report which WhatsApp account was connected. Finish every step of the Meta window and try again.",
+        "failed": "Could not finish connecting WhatsApp.",
+        "connectedCoexistence": "Connected {name}. The number keeps working in the WhatsApp Business app.",
+        "connectedCloudOnly": "Connected {name}. Register the number with its PIN below to start receiving messages."
+      }
     },
     "sections": {
       "overview": "Resumen",
